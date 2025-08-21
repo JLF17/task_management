@@ -1,0 +1,86 @@
+# 📌 Tasking App Specification (PHP + MySQL, No Replit Auth)
+
+## 🛑 Remove Replit Auth
+- Do NOT use Replit’s built-in authentication.
+- Implement a custom **PHP + MySQL authentication system**.
+- Users log in with email + password (use password_hash() and password_verify() in PHP).
+- Authentication handled with PHP sessions.
+
+---
+
+## 🔑 Authentication & Roles
+- **Superadmin**
+  - Full control (manage departments, employees, tasks).
+  - Can add/edit/delete departments.
+  - Can add/edit/delete employees.
+- **Admin**
+  - Can only view tasks of employees.
+- **Employee**
+  - Can log in and update their own tasks (every 2 hours).
+
+---
+
+## 📋 Features
+1. **Login System**
+   - Login form (email + password).
+   - Session-based login/logout.
+
+2. **Sidebar Navigation**
+   - Lists departments.
+   - Expands to show employees.
+   - Clicking an employee → shows **calendar (FullCalendar.js)** + tasks table below.
+
+3. **Calendar + Tasks Table**
+   - Shows employee’s tasks by day.
+   - Table lists tasks in 2-hour blocks.
+   - Employee can edit their own tasks.
+   - Admins can only view tasks.
+   - Superadmin can edit anyone’s tasks.
+
+4. **Superadmin Management Tabs**
+   - **Add Department Tab**: form to create a department.
+   - **Add Employees Tab**: form to create new users (name, email, password, role, department).
+
+---
+
+## 🛢 Database Schema (MySQL)
+```sql
+CREATE DATABASE tasking_app;
+USE tasking_app;
+
+CREATE TABLE departments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    password VARCHAR(255),
+    role ENUM('superadmin','admin','employee') NOT NULL,
+    department_id INT,
+    FOREIGN KEY (department_id) REFERENCES departments(id)
+);
+
+CREATE TABLE tasks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    task_date DATE,
+    time_block VARCHAR(20),
+    description TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+```
+
+---
+
+## 🚀 Instructions for Agent
+1. Remove Replit Auth completely.
+2. Implement custom **PHP session-based auth** (login/logout).
+3. Build **Add Department** and **Add Employees** pages accessible only to Superadmin.
+4. Sidebar shows departments → employees → calendar (FullCalendar.js).
+5. Below calendar, show 2-hour interval tasks in a table.
+6. Employees can edit their tasks, Admins can view, Superadmin can edit all.
+
+---

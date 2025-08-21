@@ -4,8 +4,21 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertDepartmentSchema, insertTaskSchema } from "@shared/schema";
 import { z } from "zod";
+import { handlePHP } from "./php-handler";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // PHP routes - handle before other middleware
+  app.get('/login', handlePHP);
+  app.post('/login', handlePHP);
+  app.get('/logout', handlePHP);
+  app.get('/tasks', handlePHP);
+  app.post('/tasks', handlePHP);
+  app.get('/addDepartment', handlePHP);
+  app.post('/addDepartment', handlePHP);
+  app.get('/addEmployee', handlePHP);
+  app.post('/addEmployee', handlePHP);
+  app.get('/', handlePHP);
+  
   // Auth middleware
   await setupAuth(app);
 
