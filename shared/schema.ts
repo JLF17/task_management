@@ -39,11 +39,13 @@ export const departments = pgTable("departments", {
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").unique(),
+  password: varchar("password").notNull(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   role: userRoleEnum("role").notNull().default('employee'),
   departmentId: integer("department_id").references(() => departments.id),
+  lastActivity: timestamp("last_activity").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -86,8 +88,10 @@ export const insertDepartmentSchema = createInsertSchema(departments).omit({
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
   createdAt: true,
   updatedAt: true,
+  lastActivity: true,
 });
 
 export const insertTaskSchema = createInsertSchema(tasks).omit({

@@ -10,8 +10,8 @@ if (isset($_SESSION['user_id'])) {
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email']);
-    $password = $_POST['password'];
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
 
     $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
     $stmt->execute([$email]);
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([$user['id']]);
 
         // ✅ Redirect to dashboard
-        header('Location: index.php');
+        echo "Location: index.php\n\n";
         exit;
     } else {
         $error = "Invalid email or password.";
@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <p class="mb-0">Employee Task Management System</p>
                     </div>
                     <div class="card-body p-4">
-                        <?php if (isset($error)): ?>
+                        <?php if (!empty($error) && $_SERVER['REQUEST_METHOD'] === 'POST'): ?>
                             <div class="alert alert-danger">
                                 <i class="fas fa-exclamation-triangle me-2"></i><?= htmlspecialchars($error) ?>
                             </div>
