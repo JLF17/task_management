@@ -2,8 +2,15 @@
 session_start();
 require 'db.php';
 
+// If already logged in, go straight to dashboard
+if (isset($_SESSION['user_id'])) {
+    header('Location: index.php');
+    exit;
+}
+
+$error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = $_POST['email'];
+    $email = trim($_POST['email']);
     $password = $_POST['password'];
 
     $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
@@ -11,14 +18,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user = $stmt->fetch();
 
     if ($user && password_verify($password, $user['password'])) {
+        // Set session variables
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['name'] = $user['name'];
         $_SESSION['role'] = $user['role'];
-        $_SESSION['department_id'] = $user['department_id'];
+
+        // Update last_activity
+        $stmt = $pdo->prepare("UPDATE users SET last_activity = NOW() WHERE id = ?");
+        $stmt->execute([$user['id']]);
+
+        // ✅ Redirect to dashboard
         header('Location: index.php');
         exit;
     } else {
-        $error = "Invalid credentials";
+        $error = "Invalid email or password.";
     }
 }
 ?>
@@ -28,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BFDE Task Management - Login</title>
+    <link rel="icon" href="logo.jpg" type="image/jpeg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -62,7 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="col-md-6 col-lg-5">
                 <div class="login-card">
                     <div class="login-header">
-                        <h2><i class="fas fa-tasks me-2"></i>BFDE Task Management</h2>
+                        <img src="logo.jpg" alt="BFDE Logo" style="height: 60px; margin-bottom: 10px;">
+                        <h2>BFDE Task Management</h2>
                         <p class="mb-0">Employee Task Management System</p>
                     </div>
                     <div class="card-body p-4">

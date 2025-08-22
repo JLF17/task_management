@@ -1,0 +1,45 @@
+# 📌 Revised Tasking App Fixes & Improvements (PHP + MySQL)
+
+## 🔐 Authentication Redirect
+- After login, users must be redirected to **dashboard (index.php)** automatically.
+- Ensure session variables are properly set (`user_id`, `name`, `role`).
+
+---
+
+## 🛠 Superadmin Tools
+- Add **visible buttons in the sidebar** for:
+  - ➕ Add Department
+  - ➕ Add Employee
+- These buttons/links should only be visible if the logged-in user is **Superadmin**.
+
+---
+
+## 👥 Online Users Feature
+- Sidebar must display **all departments**.
+- Under each department, show **all employees**.
+- Next to each employee’s name, show their **online/offline status**:
+  - 🟢 Green dot = online
+  - ⚪ Gray dot = offline
+- Online status can be tracked using:
+  - A `last_activity` timestamp column in the `users` table (update on every request).
+  - If `last_activity` < 5 minutes ago → online, otherwise offline.
+- This online/offline view is visible to **all users** (superadmin, admin, employee).
+
+---
+
+## ✅ Expected Behavior
+1. User logs in → redirected to **index.php** dashboard.  
+2. Sidebar shows departments → employees nested under each department.  
+3. Superadmin sees **“Add Department”** and **“Add Employee”** buttons in sidebar.  
+4. All users see **who is online** in real time (based on recent activity).  
+
+---
+
+## 🛢 Database Update
+```sql
+ALTER TABLE users ADD COLUMN last_activity TIMESTAMP NULL;
+```
+- Update this field whenever a user performs an action or loads a page.
+
+---
+
